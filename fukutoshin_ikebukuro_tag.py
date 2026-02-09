@@ -81,12 +81,16 @@ STATION_NAMES = {
     # 東急東横線
     "odpt.Station:Tokyu.Toyoko.Kikuna": "菊名",
     "odpt.Station:Tokyu.Toyoko.MusashiKosugi": "武蔵小杉",
+    "odpt.Station:Tokyu.Toyoko.Motosumiyoshi": "元住吉",
     # 西武線
     "odpt.Station:Seibu.Ikebukuro.Hanno": "飯能",
     "odpt.Station:Seibu.Ikebukuro.Tokorozawa": "所沢",
     "odpt.Station:Seibu.Ikebukuro.ShakujiiKoen": "石神井公園",
     "odpt.Station:Seibu.Ikebukuro.Kotesashi": "小手指",
     "odpt.Station:Seibu.Ikebukuro.Kiyose": "清瀬",
+    "odpt.Station:Seibu.Ikebukuro.Nishiya": "西谷",
+    "odpt.Station:Seibu.Ikebukuro.Hoya": "保谷",
+    "odpt.Station:Seibu.Yuraku.Nishiya": "西谷",  # 有楽町線
     # 東武線
     "odpt.Station:Tobu.Tojo.ShinrinKoen": "森林公園",
     "odpt.Station:Tobu.Tojo.Kawagoe": "川越",

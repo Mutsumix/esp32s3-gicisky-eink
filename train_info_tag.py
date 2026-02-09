@@ -148,19 +148,32 @@ def get_font(size, bold=False):
     return ImageFont.load_default()
 
 
+# 可読性のためコロン直後に半角スペース（U+0020）
+COLON_SP = ": "
+
+
+def _status_one_line(item):
+    """路線状況を1行のテキストにまとめる（路線名: ステータス 原因）"""
+    status = item["status"]
+    if item["cause"]:
+        # 原因が長い場合は省略（目安35文字）
+        cause = item["cause"][:20] + "…" if len(item["cause"]) > 20 else item["cause"]
+        return f"{item['name']}{COLON_SP}{status} ({cause})"
+    return f"{item['name']}{COLON_SP}{status}"
+
+
 def generate_image(info_list):
     """
     3色e-paper用画像を生成 (296x128)
-    可読性重視：大きいフォント、最大2路線まで
+    路線状況を1行で表示、最大4路線まで
     """
     img = Image.new("RGB", (WIDTH, HEIGHT), "white")
     draw = ImageDraw.Draw(img)
     
-    # フォント（サンプルに合わせたサイズ）
+    # フォント
     font_title = get_font(18)
-    font_line = get_font(16, bold=True)
-    font_status = get_font(14, bold=True)
-    font_small = get_font(13)
+    font_line = get_font(14, bold=True)  # 4路線収めるためやや小さめ
+    font_small = get_font(12)
     
     # フィルタリング
     if TARGET_RAILWAYS:
@@ -180,29 +193,30 @@ def generate_image(info_list):
         draw.text((60, 55), "全路線 平常運転", font=font_big, fill="black")
     
     else:
-        # === 異常あり ===
+        # === 異常あり：4路線まで1行ずつ表示 ===
         draw.rectangle([0, 0, WIDTH, 24], fill="red")
         now = datetime.now().strftime("%H:%M")
         draw.text((8, 2), f"遅延情報  {now}", font=font_title, fill="white")
         
-        y = 30
-        for item in delayed[:2]:
-            # 路線名
-            draw.text((8, y), item["name"], font=font_line, fill="red")
-            
-            # ステータス
-            draw.text((100, y), item["status"], font=font_status, fill="black")
-            
-            # 原因（次の行）
-            if item["cause"]:
-                draw.text((8, y + 22), f"原因: {item['cause']}", font=font_small, fill="black")
-                y += 48
-            else:
-                y += 28
+        line_height = 24
+        y_start = 30
+        for i, item in enumerate(delayed[:4]):
+            y = y_start + i * line_height
+            line_text = _status_one_line(item)
+            # 1行に収まらない場合は省略表示（296px幅で約22文字程度）
+            if len(line_text) > 22:
+                line_text = line_text[:21] + "…"
+            # 路線名を赤、ステータスを黒で表示
+            name_part = f"{item['name']}{COLON_SP}"
+            draw.text((8, y), name_part, font=font_line, fill="red")
+            bbox = draw.textbbox((0, 0), name_part, font=font_line)
+            status_x = 8 + bbox[2] + 2
+            status_part = line_text[len(name_part):]
+            draw.text((status_x, y), status_part, font=font_line, fill="black")
         
-        # 他にも異常があれば
-        if len(delayed) > 2:
-            draw.text((8, HEIGHT - 18), f"他{len(delayed)-2}路線に遅延あり", font=font_small, fill="black")
+        # 5路線以上あれば
+        if len(delayed) > 4:
+            draw.text((8, HEIGHT - 16), f"他{len(delayed)-4}路線に遅延あり", font=font_small, fill="black")
     
     return img
 
